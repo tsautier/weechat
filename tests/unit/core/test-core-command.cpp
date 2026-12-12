@@ -33,6 +33,9 @@ extern "C"
 #include "src/core/hook/hook-timer.h"
 #include "src/core/core-input.h"
 #include "src/core/core-proxy.h"
+#include "src/core/core-secure.h"
+#include "src/core/core-secure-buffer.h"
+#include "src/core/core-secure-config.h"
 #include "src/core/core-string.h"
 #include "src/core/core-upgrade.h"
 #include "src/core/core-url.h"
@@ -56,6 +59,9 @@ extern int command_repeat_timer_cb (const void *pointer, void *data,
 extern int input_data_timer_cb (const void *pointer, void *data,
                                 int remaining_calls);
 }
+
+extern char *test_secure_encrypt_base16 (const char *passphrase,
+                                         const char *data);
 
 #define WEE_CMD_BUFFER(__buffer_name, __command)                        \
     command_record (__buffer, __command);
@@ -2008,7 +2014,132 @@ TEST(CoreCommand, Save)
 
 TEST(CoreCommand, Secure)
 {
-    /* TODO: write tests */
+    char *old_passphrase, *passphrase_too_long, *command, *value;
+
+    /* Save current passphrase, start without passphrase and data. */
+    old_passphrase = (secure_passphrase) ? strdup (secure_passphrase) : NULL;
+    free (secure_passphrase);
+    secure_passphrase = NULL;
+    hashtable_remove_all (secure_hashtable_data);
+    hashtable_remove_all (secure_hashtable_data_encrypted);
+
+    WEE_CMD_CORE_ERROR_GENERIC("/secure xxx");
+
+    /* Open secured data buffer, toggle values. */
+    WEE_CMD_CORE("/secure");
+    CHECK(secure_buffer);
+    LONGS_EQUAL(0, secure_buffer_display_values);
+    WEE_CMD_CORE("/secure toggle_values");
+    LONGS_EQUAL(1, secure_buffer_display_values);
+    WEE_CMD_CORE("/secure toggle_values");
+    LONGS_EQUAL(0, secure_buffer_display_values);
+    gui_buffer_close (secure_buffer);
+    WEE_CMD_CORE("/secure toggle_values");
+    LONGS_EQUAL(0, secure_buffer_display_values);
+
+    /* Set secured data (without passphrase). */
+    WEE_CMD_CORE_MIN_ARGS("/secure set", "/secure set");
+    WEE_CMD_CORE_MIN_ARGS("/secure set name1", "/secure set");
+    WEE_CMD_CORE("/secure set name1 value 1");
+    WEE_CHECK_MSG_CORE("", "Secured data \"name1\" set");
+    WEE_CHECK_MSG_CORE("", "Options saved to sec.conf");
+    STRCMP_EQUAL("value 1",
+                 (const char *)hashtable_get (secure_hashtable_data, "name1"));
+    WEE_CMD_CORE("/secure set name1 value 1b");
+    STRCMP_EQUAL("value 1b",
+                 (const char *)hashtable_get (secure_hashtable_data, "name1"));
+
+    /* Add, change, delete passphrase. */
+    WEE_CMD_CORE_MIN_ARGS("/secure passphrase", "/secure passphrase");
+    WEE_CMD_CORE("/secure passphrase -delete");
+    WEE_CHECK_MSG_CORE("", "Passphrase is not set");
+    WEE_CMD_CORE("/secure passphrase my secret");
+    WEE_CHECK_MSG_CORE("", "Passphrase added");
+    WEE_CHECK_MSG_CORE("", "Options saved to sec.conf");
+    STRCMP_EQUAL("my secret", secure_passphrase);
+    WEE_CMD_CORE("/secure passphrase my secret 2");
+    WEE_CHECK_MSG_CORE("", "Passphrase changed");
+    STRCMP_EQUAL("my secret 2", secure_passphrase);
+    WEE_CMD_CORE("/secure passphrase -delete");
+    WEE_CHECK_MSG_CORE("", "Passphrase deleted");
+    WEE_CHECK_MSG_CORE("", "Options saved to sec.conf");
+    POINTERS_EQUAL(NULL, secure_passphrase);
+
+    /* Passphrase too long. */
+    passphrase_too_long = (char *)malloc (SECURE_PASSPHRASE_MAX_LENGTH + 2);
+    CHECK(passphrase_too_long);
+    memset (passphrase_too_long, 'a', SECURE_PASSPHRASE_MAX_LENGTH + 1);
+    passphrase_too_long[SECURE_PASSPHRASE_MAX_LENGTH + 1] = '\0';
+    string_asprintf (&command, "/secure passphrase %s", passphrase_too_long);
+    CHECK(command);
+    WEE_CMD_CORE_ERROR_MSG(command,
+                           "Passphrase is too long (max length: 4096)");
+    POINTERS_EQUAL(NULL, secure_passphrase);
+    free (command);
+    passphrase_too_long[SECURE_PASSPHRASE_MAX_LENGTH] = '\0';
+    string_asprintf (&command, "/secure passphrase %s", passphrase_too_long);
+    CHECK(command);
+    WEE_CMD_CORE(command);
+    STRCMP_EQUAL(passphrase_too_long, secure_passphrase);
+    free (command);
+    free (passphrase_too_long);
+
+    /* Passphrase with an external command: a warning is displayed. */
+    config_file_option_set (secure_config_crypt_passphrase_command,
+                            "echo test", 1);
+    WEE_CMD_CORE("/secure passphrase test");
+    WEE_CHECK_MSG_REGEX_CORE("^Important: an external program is configured "
+                             "to read the passphrase on startup");
+    config_file_option_reset (secure_config_crypt_passphrase_command, 1);
+
+    /* Delete secured data. */
+    WEE_CMD_CORE_MIN_ARGS("/secure del", "/secure del");
+    WEE_CMD_CORE_ERROR_MSG("/secure del xxx", "Secured data \"xxx\" not found");
+    WEE_CMD_CORE("/secure del name1");
+    WEE_CHECK_MSG_CORE("", "Secured data \"name1\" deleted");
+    WEE_CHECK_MSG_CORE("", "Options saved to sec.conf");
+    POINTERS_EQUAL(NULL, hashtable_get (secure_hashtable_data, "name1"));
+
+    /* Decrypt: no encrypted data. */
+    WEE_CMD_CORE_MIN_ARGS("/secure decrypt", "/secure decrypt");
+    WEE_CMD_CORE("/secure decrypt test");
+    WEE_CHECK_MSG_CORE("", "There is no encrypted data");
+
+    /* Encrypted data: other actions are not allowed. */
+    value = test_secure_encrypt_base16 ("pass 1", "secret value");
+    CHECK(value);
+    hashtable_set (secure_hashtable_data_encrypted, "name2", value);
+    free (value);
+    WEE_CMD_CORE_ERROR_MSG("/secure set name3 value3",
+                           "You must decrypt data still encrypted before "
+                           "doing any operation on secured data or passphrase");
+    WEE_CMD_CORE_ERROR_MSG("/secure passphrase test",
+                           "You must decrypt data still encrypted before "
+                           "doing any operation on secured data or passphrase");
+
+    /* Decrypt with wrong passphrase, then with right passphrase. */
+    WEE_CMD_CORE_ERROR_MSG("/secure decrypt wrong",
+                           "Failed to decrypt data: wrong passphrase?");
+    LONGS_EQUAL(1, secure_hashtable_data_encrypted->items_count);
+    STRCMP_EQUAL("test", secure_passphrase);
+    WEE_CMD_CORE("/secure decrypt pass 1");
+    WEE_CHECK_MSG_CORE("", "Encrypted data has been successfully decrypted");
+    LONGS_EQUAL(0, secure_hashtable_data_encrypted->items_count);
+    STRCMP_EQUAL("secret value",
+                 (const char *)hashtable_get (secure_hashtable_data, "name2"));
+    STRCMP_EQUAL("pass 1", secure_passphrase);
+
+    /* Discard encrypted data. */
+    hashtable_set (secure_hashtable_data_encrypted, "name4", "0123");
+    WEE_CMD_CORE("/secure decrypt -discard");
+    WEE_CHECK_MSG_CORE("", "All encrypted data has been deleted");
+    LONGS_EQUAL(0, secure_hashtable_data_encrypted->items_count);
+
+    /* Delete last data (file saved without data), restore passphrase. */
+    WEE_CMD_CORE("/secure del name2");
+    LONGS_EQUAL(0, secure_hashtable_data->items_count);
+    free (secure_passphrase);
+    secure_passphrase = old_passphrase;
 }
 
 /*
