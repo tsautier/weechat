@@ -1216,7 +1216,133 @@ TEST(CoreCommand, Item)
 
 TEST(CoreCommand, Key)
 {
-    /* TODO: write tests */
+    int count;
+
+    WEE_CMD_CORE_ERROR_GENERIC("/key xxx");
+
+    /* List keys ("/key" without arguments is caught by fset). */
+    WEE_CMD_CORE("/key list");
+    WEE_CHECK_MSG_REGEX_CORE("^[0-9]+ key bindings for context \"default\":$");
+    WEE_CHECK_MSG_CORE("", "  ctrl-l => /window refresh");
+    WEE_CHECK_MSG_REGEX_CORE("^[0-9]+ key bindings for context \"mouse\":$");
+    WEE_CMD_CORE("/key list search");
+    WEE_CHECK_MSG_CORE("", "9 key bindings for context \"search\":");
+    WEE_CHECK_MSG_CORE("", "  ctrl-q => /input search_stop");
+    POINTERS_EQUAL(NULL,
+                   record_search_msg_regex ("core.weechat",
+                                            "context \"default\""));
+    WEE_CMD_CORE("/key listdefault histsearch");
+    WEE_CHECK_MSG_CORE("", "10 default key bindings for context "
+                       "\"histsearch\":");
+    WEE_CHECK_MSG_CORE("", "  ctrl-o => /input history_use_get_next");
+    WEE_CMD_CORE("/key listdiff search");
+    WEE_CHECK_MSG_CORE("", "No key binding added, redefined or removed "
+                       "for context \"search\"");
+
+    /* Bind/display/unbind key in default context. */
+    WEE_CMD_CORE_MIN_ARGS("/key bind", "/key bind");
+    WEE_CMD_CORE("/key bind meta-z,meta-z");
+    WEE_CHECK_MSG_CORE("", "No key found");
+    WEE_CMD_CORE("/key bind meta-z,meta-z \"/print test\"");
+    WEE_CHECK_MSG_CORE("", "New key binding (context \"default\"): "
+                       "meta-z,meta-z => /print test");
+    STRCMP_EQUAL("/print test",
+                 gui_key_search (gui_keys[GUI_KEY_CONTEXT_DEFAULT],
+                                 "meta-z,meta-z")->command);
+    WEE_CMD_CORE("/key bind meta-z,meta-z");
+    WEE_CHECK_MSG_CORE("", "Key:");
+    WEE_CHECK_MSG_CORE("", "  meta-z,meta-z => /print test");
+    WEE_CMD_CORE("/key bind z /print test");
+    WEE_CHECK_MSG_REGEX_CORE("^It is not safe to bind key \"z\"");
+    POINTERS_EQUAL(NULL, gui_key_search (gui_keys[GUI_KEY_CONTEXT_DEFAULT],
+                                         "z"));
+    WEE_CMD_CORE_MIN_ARGS("/key unbind", "/key unbind");
+    WEE_CMD_CORE("/key unbind meta-z,meta-z");
+    WEE_CHECK_MSG_CORE("", "Key \"meta-z,meta-z\" unbound (context: "
+                       "\"default\")");
+    POINTERS_EQUAL(NULL, gui_key_search (gui_keys[GUI_KEY_CONTEXT_DEFAULT],
+                                         "meta-z,meta-z"));
+    WEE_CMD_CORE_ERROR_MSG("/key unbind meta-z,meta-z",
+                           "Unable to unbind key \"meta-z,meta-z\"");
+
+    /* Bind/display/unbind key in a given context. */
+    WEE_CMD_CORE_MIN_ARGS("/key bindctxt search", "/key bindctxt");
+    WEE_CMD_CORE_ERROR_MSG("/key bindctxt xxx meta-z",
+                           "Context \"xxx\" not found");
+    WEE_CMD_CORE("/key bindctxt search meta-z");
+    WEE_CHECK_MSG_CORE("", "No key found");
+    WEE_CMD_CORE("/key bindctxt search meta-z /print test");
+    WEE_CHECK_MSG_CORE("", "New key binding (context \"search\"): "
+                       "meta-z => /print test");
+    WEE_CMD_CORE("/key bindctxt search meta-z");
+    WEE_CHECK_MSG_CORE("", "  meta-z => /print test");
+    WEE_CMD_CORE("/key bindctxt search ctrl-q /print stop");
+    WEE_CMD_CORE("/key unbindctxt search ctrl-x");
+    WEE_CMD_CORE("/key listdiff search");
+    WEE_CHECK_MSG_CORE("", "2 key bindings added or redefined for context "
+                       "\"search\":");
+    WEE_CHECK_MSG_CORE("", "  ctrl-q => /print stop  (default command: "
+                       "/input search_stop)");
+    WEE_CHECK_MSG_CORE("", "  meta-z => /print test");
+    WEE_CHECK_MSG_CORE("", "1 key bindings deleted for context \"search\":");
+    WEE_CHECK_MSG_CORE("", "  ctrl-x => /input search_switch_regex");
+    WEE_CMD_CORE_MIN_ARGS("/key unbindctxt search", "/key unbindctxt");
+    WEE_CMD_CORE_ERROR_MSG("/key unbindctxt xxx meta-z",
+                           "Context \"xxx\" not found");
+    WEE_CMD_CORE_ERROR_MSG("/key unbindctxt search meta-y",
+                           "Unable to unbind key \"meta-y\"");
+
+    /* Reset keys. */
+    WEE_CMD_CORE_MIN_ARGS("/key reset", "/key reset");
+    WEE_CMD_CORE_ERROR_MSG("/key reset meta-z,meta-z",
+                           "Key \"meta-z,meta-z\" not found");
+    WEE_CMD_CORE("/key reset ctrl-l");
+    WEE_CHECK_MSG_CORE("", "Key \"ctrl-l\" has already default value");
+    WEE_CMD_CORE_MIN_ARGS("/key resetctxt search", "/key resetctxt");
+    WEE_CMD_CORE_ERROR_MSG("/key resetctxt xxx ctrl-q",
+                           "Context \"xxx\" not found");
+    WEE_CMD_CORE("/key resetctxt search ctrl-q");
+    WEE_CHECK_MSG_CORE("", "New key binding (context \"search\"): "
+                       "ctrl-q => /input search_stop");
+    WEE_CMD_CORE("/key resetctxt search ctrl-x");
+    WEE_CHECK_MSG_CORE("", "New key binding (context \"search\"): "
+                       "ctrl-x => /input search_switch_regex");
+    WEE_CMD_CORE("/key resetctxt search meta-z");
+    WEE_CHECK_MSG_CORE("", "Key \"meta-z\" unbound (context: \"search\")");
+    WEE_CMD_CORE("/key listdiff search");
+    WEE_CHECK_MSG_CORE("", "No key binding added, redefined or removed "
+                       "for context \"search\"");
+
+    /* Reset all keys (only for context "search"). */
+    WEE_CMD_CORE_ERROR_MSG("/key resetall",
+                           "Argument \"-yes\" is required for keys reset "
+                           "(security reason)");
+    WEE_CMD_CORE("/key bindctxt search meta-z /print test");
+    WEE_CMD_CORE("/key resetall -yes search");
+    WEE_CHECK_MSG_CORE("", "Default key bindings restored for context "
+                       "\"search\"");
+    POINTERS_EQUAL(NULL,
+                   record_search_msg_regex ("core.weechat",
+                                            "restored for context \"default\""));
+    LONGS_EQUAL(9, gui_keys_count[GUI_KEY_CONTEXT_SEARCH]);
+    POINTERS_EQUAL(NULL, gui_key_search (gui_keys[GUI_KEY_CONTEXT_SEARCH],
+                                         "meta-z"));
+
+    /* Add missing keys. */
+    count = gui_keys_count[GUI_KEY_CONTEXT_SEARCH];
+    WEE_CMD_CORE("/key missing search");
+    WEE_CHECK_MSG_CORE("", "0 new keys added (context: \"search\")");
+    WEE_CMD_CORE("/key unbindctxt search ctrl-x");
+    WEE_CMD_CORE("/key missing search");
+    WEE_CHECK_MSG_CORE("", "New key binding (context \"search\"): "
+                       "ctrl-x => /input search_switch_regex");
+    WEE_CHECK_MSG_CORE("", "1 new key added (context: \"search\")");
+    LONGS_EQUAL(count, gui_keys_count[GUI_KEY_CONTEXT_SEARCH]);
+
+    /* Legacy keys. */
+    WEE_CMD_CORE("/key legacy meta-wmeta2-1;3A ctrl-Q");
+    WEE_CHECK_MSG_CORE("", "\"meta-wmeta2-1;3A\" => \"meta-w,meta-up\"");
+    WEE_CHECK_MSG_CORE("", "\"ctrl-Q\" => \"ctrl-q\"");
 }
 
 /*
