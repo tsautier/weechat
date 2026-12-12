@@ -40,6 +40,8 @@ extern "C"
 #include "src/core/core-upgrade.h"
 #include "src/core/core-url.h"
 #include "src/core/core-util.h"
+#include "src/gui/gui-bar-item.h"
+#include "src/gui/gui-bar-item-custom.h"
 #include "src/gui/gui-buffer.h"
 #include "src/gui/gui-chat.h"
 #include "src/gui/gui-color.h"
@@ -1206,7 +1208,97 @@ TEST(CoreCommand, Input)
 
 TEST(CoreCommand, Item)
 {
-    /* TODO: write tests */
+    struct t_gui_bar_item_custom *ptr_item;
+
+    WEE_CMD_CORE_ERROR_GENERIC("/item xxx");
+
+    /* List custom bar items (none). */
+    WEE_CMD_CORE("/item");
+    WEE_CHECK_MSG_CORE("", "No custom bar item defined");
+
+    /* Add custom bar items. */
+    WEE_CMD_CORE_ERROR_GENERIC("/item add");
+    WEE_CMD_CORE_ERROR_GENERIC("/item add test_item1");
+    WEE_CMD_CORE_ERROR_GENERIC("/item add test_item1 \"\"");
+    WEE_CMD_CORE("/item add test_item1 \"${buffer.number} == 1\" \"content 1\"");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item1\" added");
+    ptr_item = gui_bar_item_custom_search ("test_item1");
+    CHECK(ptr_item);
+    STRCMP_EQUAL("${buffer.number} == 1",
+                 CONFIG_STRING(ptr_item->options[GUI_BAR_ITEM_CUSTOM_OPTION_CONDITIONS]));
+    STRCMP_EQUAL("content 1",
+                 CONFIG_STRING(ptr_item->options[GUI_BAR_ITEM_CUSTOM_OPTION_CONTENT]));
+    CHECK(gui_bar_item_search ("test_item1"));
+    WEE_CMD_CORE("/item add test_item2 \"\" \"content 2\"");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item2\" added");
+    WEE_CMD_CORE_ERROR_MSG("/item add test_item1 \"\" \"content\"",
+                           "Unable to add custom bar item \"test_item1\"");
+    WEE_CMD_CORE_ERROR_MSG("/item add time \"\" \"content\"",
+                           "Unable to add custom bar item \"time\"");
+    WEE_CMD_CORE_ERROR_MSG("/item add test.item \"\" \"content\"",
+                           "Unable to add custom bar item \"test.item\"");
+
+    /* Add or replace custom bar item. */
+    WEE_CMD_CORE("/item addreplace test_item2 \"\" \"content 2b\"");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item2\" updated");
+    ptr_item = gui_bar_item_custom_search ("test_item2");
+    CHECK(ptr_item);
+    STRCMP_EQUAL("content 2b",
+                 CONFIG_STRING(ptr_item->options[GUI_BAR_ITEM_CUSTOM_OPTION_CONTENT]));
+    WEE_CMD_CORE("/item addreplace test_item3 \"\" \"content 3\"");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item3\" added");
+
+    /* List custom bar items. */
+    WEE_CMD_CORE("/item list");
+    WEE_CHECK_MSG_CORE("", "Custom bar items:");
+    WEE_CHECK_MSG_CORE("", "  test_item1:");
+    WEE_CHECK_MSG_CORE("", "    conditions: \"${buffer.number} == 1\"");
+    WEE_CHECK_MSG_CORE("", "    content: \"content 1\"");
+    WEE_CHECK_MSG_CORE("", "  test_item3:");
+    WEE_CHECK_MSG_CORE("", "    content: \"content 3\"");
+
+    /* Refresh bar items. */
+    WEE_CMD_CORE("/item refresh");
+    WEE_CMD_CORE("/item refresh test_item* time");
+
+    /* Recreate custom bar item (command in input). */
+    WEE_CMD_CORE_MIN_ARGS("/item recreate", "/item recreate");
+    WEE_CMD_CORE_ERROR_MSG("/item recreate xxx",
+                           "Custom bar item \"xxx\" not found");
+    WEE_CMD_CORE("/item recreate test_item1");
+    STRCMP_EQUAL("/item addreplace test_item1 \"${buffer.number} == 1\" "
+                 "\"content 1\"",
+                 gui_buffer_search_main ()->input_buffer);
+    LONGS_EQUAL(63, gui_buffer_search_main ()->input_buffer_pos);
+    gui_buffer_set (gui_buffer_search_main (), "input", "");
+
+    /* Rename custom bar item. */
+    WEE_CMD_CORE_MIN_ARGS("/item rename test_item1", "/item rename");
+    WEE_CMD_CORE_ERROR_MSG("/item rename xxx test_item4",
+                           "Custom bar item \"xxx\" not found");
+    WEE_CMD_CORE_ERROR_MSG(
+        "/item rename test_item1 test_item2",
+        "Unable to rename custom bar item \"test_item1\" to \"test_item2\"");
+    WEE_CMD_CORE_ERROR_MSG(
+        "/item rename test_item1 time",
+        "Unable to rename custom bar item \"test_item1\" to \"time\"");
+    WEE_CMD_CORE("/item rename test_item1 test_item4");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item1\" renamed to "
+                       "\"test_item4\"");
+    POINTERS_EQUAL(NULL, gui_bar_item_custom_search ("test_item1"));
+    CHECK(gui_bar_item_custom_search ("test_item4"));
+
+    /* Delete custom bar items. */
+    WEE_CMD_CORE_MIN_ARGS("/item del", "/item del");
+    WEE_CMD_CORE("/item del xxx");
+    WEE_CMD_CORE("/item del test_item4");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item4\" deleted");
+    POINTERS_EQUAL(NULL, gui_bar_item_custom_search ("test_item4"));
+    POINTERS_EQUAL(NULL, gui_bar_item_search ("test_item4"));
+    WEE_CMD_CORE("/item del test_item*");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item2\" deleted");
+    WEE_CHECK_MSG_CORE("", "Custom bar item \"test_item3\" deleted");
+    POINTERS_EQUAL(NULL, gui_custom_bar_items);
 }
 
 /*
