@@ -4058,8 +4058,11 @@ command_key_display_listdiff (int context)
         gui_chat_printf (NULL, "");
         gui_chat_printf (NULL,
                          /* TRANSLATORS: first "%d" is number of keys. */
-                         _("%d key bindings added or redefined for "
-                           "context \"%s\":"),
+                         NG_("%d key binding added or redefined for "
+                             "context \"%s\":",
+                             "%d key bindings added or redefined for "
+                             "context \"%s\":",
+                             count_added),
                          count_added,
                          gui_key_context_string[context]);
         for (ptr_key = gui_keys[context]; ptr_key; ptr_key = ptr_key->next_key)
@@ -4088,7 +4091,9 @@ command_key_display_listdiff (int context)
         gui_chat_printf (NULL, "");
         gui_chat_printf (NULL,
                          /* TRANSLATORS: first "%d" is number of keys. */
-                         _("%d key bindings deleted for context \"%s\":"),
+                         NG_("%d key binding deleted for context \"%s\":",
+                             "%d key bindings deleted for context \"%s\":",
+                             count_deleted),
                          count_deleted,
                          gui_key_context_string[context]);
         for (ptr_default_key = gui_default_keys[context]; ptr_default_key;

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WeeChat\n"
 "Report-Msgid-Bugs-To: flashcode@flashtux.org\n"
-"POT-Creation-Date: 2026-12-12 10:30+0100\n"
+"POT-Creation-Date: 2026-12-12 13:47+0100\n"
 "PO-Revision-Date: 2026-11-28 15:35+0100\n"
 "Last-Translator: AYANOKOUZI, Ryuunosuke <i38w7i3@yahoo.co.jp>\n"
 "Language-Team: Japanese <weechat-dev@nongnu.org>\n"
@@ -603,15 +603,19 @@ msgid "default command:"
 msgstr "デフォルトコマンド:"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings added or redefined for context \"%s\":"
-msgstr ""
+#, fuzzy, c-format
+#| msgid "%d key bindings added or redefined for context \"%s\":"
+msgid "%d key binding added or redefined for context \"%s\":"
+msgid_plural "%d key bindings added or redefined for context \"%s\":"
+msgstr[0] ""
 "コンテキスト \"%2$s\" に対する %1$d 個のキーバインドを追加または変更しました:"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings deleted for context \"%s\":"
-msgstr "コンテキスト \"%2$s\" に対する %1$d 個のキーバインドを削除しました:"
+#, fuzzy, c-format
+#| msgid "%d key bindings deleted for context \"%s\":"
+msgid "%d key binding deleted for context \"%s\":"
+msgid_plural "%d key bindings deleted for context \"%s\":"
+msgstr[0] "コンテキスト \"%2$s\" に対する %1$d 個のキーバインドを削除しました:"
 
 #, c-format
 msgid "No key binding added, redefined or removed for context \"%s\""

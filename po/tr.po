@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WeeChat\n"
 "Report-Msgid-Bugs-To: flashcode@flashtux.org\n"
-"POT-Creation-Date: 2026-12-12 10:30+0100\n"
+"POT-Creation-Date: 2026-12-12 13:47+0100\n"
 "PO-Revision-Date: 2026-11-28 15:35+0100\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <emir_sari@icloud.com>\n"
@@ -571,15 +571,22 @@ msgid "default command:"
 msgstr "öntanımlı komut:"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings added or redefined for context \"%s\":"
-msgstr ""
+#, fuzzy, c-format
+#| msgid "%d key bindings added or redefined for context \"%s\":"
+msgid "%d key binding added or redefined for context \"%s\":"
+msgid_plural "%d key bindings added or redefined for context \"%s\":"
+msgstr[0] ""
+"%d düğme bağıntısı şu bağlam için eklendi veya yeniden tanımlandı: \"%s\":"
+msgstr[1] ""
 "%d düğme bağıntısı şu bağlam için eklendi veya yeniden tanımlandı: \"%s\":"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings deleted for context \"%s\":"
-msgstr "%d düğme bağıntısı şu bağlam için silindi: \"%s\":"
+#, fuzzy, c-format
+#| msgid "%d key bindings deleted for context \"%s\":"
+msgid "%d key binding deleted for context \"%s\":"
+msgid_plural "%d key bindings deleted for context \"%s\":"
+msgstr[0] "%d düğme bağıntısı şu bağlam için silindi: \"%s\":"
+msgstr[1] "%d düğme bağıntısı şu bağlam için silindi: \"%s\":"
 
 #, c-format
 msgid "No key binding added, redefined or removed for context \"%s\""

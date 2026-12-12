@@ -1368,6 +1368,9 @@ TEST(CoreCommand, Key)
                        "meta-z => /print test");
     WEE_CMD_CORE("/key bindctxt search meta-z");
     WEE_CHECK_MSG_CORE("", "  meta-z => /print test");
+    WEE_CMD_CORE("/key listdiff search");
+    WEE_CHECK_MSG_CORE("", "1 key binding added or redefined for context "
+                       "\"search\":");
     WEE_CMD_CORE("/key bindctxt search ctrl-q /print stop");
     WEE_CMD_CORE("/key unbindctxt search ctrl-x");
     WEE_CMD_CORE("/key listdiff search");
@@ -1376,7 +1379,7 @@ TEST(CoreCommand, Key)
     WEE_CHECK_MSG_CORE("", "  ctrl-q => /print stop  (default command: "
                        "/input search_stop)");
     WEE_CHECK_MSG_CORE("", "  meta-z => /print test");
-    WEE_CHECK_MSG_CORE("", "1 key bindings deleted for context \"search\":");
+    WEE_CHECK_MSG_CORE("", "1 key binding deleted for context \"search\":");
     WEE_CHECK_MSG_CORE("", "  ctrl-x => /input search_switch_regex");
     WEE_CMD_CORE_MIN_ARGS("/key unbindctxt search", "/key unbindctxt");
     WEE_CMD_CORE_ERROR_MSG("/key unbindctxt xxx meta-z",

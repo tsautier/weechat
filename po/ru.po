@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WeeChat\n"
 "Report-Msgid-Bugs-To: flashcode@flashtux.org\n"
-"POT-Creation-Date: 2026-12-12 10:30+0100\n"
+"POT-Creation-Date: 2026-12-12 13:47+0100\n"
 "PO-Revision-Date: 2026-11-28 15:35+0100\n"
 "Last-Translator: Aleksey V Zapparov AKA ixti <ixti@member.fsf.org>\n"
 "Language-Team: Russian <weechat-dev@nongnu.org>\n"
@@ -593,13 +593,19 @@ msgstr "Внутренние команды %s:\n"
 
 #. TRANSLATORS: first "%d" is number of keys.
 #, fuzzy, c-format
-msgid "%d key bindings added or redefined for context \"%s\":"
-msgstr "Комбинации клавиш:\n"
+msgid "%d key binding added or redefined for context \"%s\":"
+msgid_plural "%d key bindings added or redefined for context \"%s\":"
+msgstr[0] "Комбинации клавиш:\n"
+msgstr[1] "Комбинации клавиш:\n"
+msgstr[2] "Комбинации клавиш:\n"
 
 #. TRANSLATORS: first "%d" is number of keys.
 #, fuzzy, c-format
-msgid "%d key bindings deleted for context \"%s\":"
-msgstr "Комбинации клавиш:\n"
+msgid "%d key binding deleted for context \"%s\":"
+msgid_plural "%d key bindings deleted for context \"%s\":"
+msgstr[0] "Комбинации клавиш:\n"
+msgstr[1] "Комбинации клавиш:\n"
+msgstr[2] "Комбинации клавиш:\n"
 
 #, fuzzy, c-format
 msgid "No key binding added, redefined or removed for context \"%s\""

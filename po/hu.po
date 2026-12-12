@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WeeChat\n"
 "Report-Msgid-Bugs-To: flashcode@flashtux.org\n"
-"POT-Creation-Date: 2026-12-12 10:30+0100\n"
+"POT-Creation-Date: 2026-12-12 13:47+0100\n"
 "PO-Revision-Date: 2026-11-28 15:34+0100\n"
 "Last-Translator: Andras Voroskoi <voroskoi@frugalware.org>\n"
 "Language-Team: Hungarian <weechat-dev@nongnu.org>\n"
@@ -581,13 +581,17 @@ msgstr "%s belső parancsok:\n"
 
 #. TRANSLATORS: first "%d" is number of keys.
 #, fuzzy, c-format
-msgid "%d key bindings added or redefined for context \"%s\":"
-msgstr "Billentyűparancsok:\n"
+msgid "%d key binding added or redefined for context \"%s\":"
+msgid_plural "%d key bindings added or redefined for context \"%s\":"
+msgstr[0] "Billentyűparancsok:\n"
+msgstr[1] "Billentyűparancsok:\n"
 
 #. TRANSLATORS: first "%d" is number of keys.
 #, fuzzy, c-format
-msgid "%d key bindings deleted for context \"%s\":"
-msgstr "Billentyűparancsok:\n"
+msgid "%d key binding deleted for context \"%s\":"
+msgid_plural "%d key bindings deleted for context \"%s\":"
+msgstr[0] "Billentyűparancsok:\n"
+msgstr[1] "Billentyűparancsok:\n"
 
 #, fuzzy, c-format
 msgid "No key binding added, redefined or removed for context \"%s\""

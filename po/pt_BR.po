@@ -29,7 +29,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: WeeChat\n"
 "Report-Msgid-Bugs-To: flashcode@flashtux.org\n"
-"POT-Creation-Date: 2026-12-12 10:30+0100\n"
+"POT-Creation-Date: 2026-12-12 13:47+0100\n"
 "PO-Revision-Date: 2026-10-10 21:22+0200\n"
 "Last-Translator: Érico Nogueira <ericonr@disroot.org>\n"
 "Language-Team: Portuguese (Brazil) <weechat-dev@nongnu.org>\n"
@@ -619,15 +619,22 @@ msgid "default command:"
 msgstr "comando padrão:"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings added or redefined for context \"%s\":"
-msgstr ""
+#, fuzzy, c-format
+#| msgid "%d key bindings added or redefined for context \"%s\":"
+msgid "%d key binding added or redefined for context \"%s\":"
+msgid_plural "%d key bindings added or redefined for context \"%s\":"
+msgstr[0] ""
+"%d atalhos de teclado adicionados ou redefinidos para o contexto \"%s\":"
+msgstr[1] ""
 "%d atalhos de teclado adicionados ou redefinidos para o contexto \"%s\":"
 
 #. TRANSLATORS: first "%d" is number of keys.
-#, c-format
-msgid "%d key bindings deleted for context \"%s\":"
-msgstr "%d atalhos de teclado excluídos para o contexto \"%s\":"
+#, fuzzy, c-format
+#| msgid "%d key bindings deleted for context \"%s\":"
+msgid "%d key binding deleted for context \"%s\":"
+msgid_plural "%d key bindings deleted for context \"%s\":"
+msgstr[0] "%d atalhos de teclado excluídos para o contexto \"%s\":"
+msgstr[1] "%d atalhos de teclado excluídos para o contexto \"%s\":"
 
 #, c-format
 msgid "No key binding added, redefined or removed for context \"%s\""
